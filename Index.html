@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Dukaan — Shop Billing, Stock, Udhar & Dukaan AI</title>
+  <meta name="description" content="Smart Dukaan: Offline-ready shop billing, stock inventory, udhar khata, and Dukaan AI Sahayak." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root{--bg:#09110d;--sf:#0d1812;--cd:#12201a;--c2:#1b3226;--c2h:#234131;--in:#0c1712;--bd:#223629;--tx:#e8f3ec;--mu:#8aa396;--ac:#22c55e;--ai:#04210f;--am:#f59e0b;--rd:#ef4444;--rb:#3a1717;--ri:#fca5a5}
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;min-height:100vh}
+    .fn{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+    .tn{font-variant-numeric:tabular-nums}
+    button,input,select,textarea{font-family:inherit}
+    button{cursor:pointer;border:none;background:none;color:inherit}
+    input,select,textarea{background:var(--in);border:1px solid var(--bd);color:var(--tx);border-radius:12px;padding:10px 14px;font-size:14px;min-height:44px;width:100%}
+    input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac)}
+    .col{display:flex;flex-direction:column;gap:14px}
+    .row{display:flex;align-items:center;gap:8px}
+    .sb{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .fw{flex-wrap:wrap}
+    .w100{width:100%}
+    .mu{color:var(--mu)}
+    .xs{font-size:12px}
+    .sm{font-size:13px}
+    .tr{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .sh{display:flex;flex-direction:column;min-height:100vh}
+    .top{position:sticky;top:0;z-index:30;background:rgba(13,24,18,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);padding:10px 16px}
+    .top-in{max-width:1152px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .b-ico{width:38px;height:38px;border-radius:12px;background:var(--c2);color:var(--ac);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .dnav{display:none;align-items:center;gap:6px}
+    .nbtn{min-height:42px;padding:0 14px;border-radius:12px;font-size:14px;font-weight:600;color:var(--mu);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+    .nbtn:hover{background:var(--c2);color:var(--tx)}
+    .nbtn.act{background:var(--ac);color:var(--ai);font-weight:700}
+    .acta{min-height:44px;padding:0 14px;border-radius:12px;background:var(--c2);border:1px solid rgba(34,197,94,.35);color:var(--ac);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+    .ibtn{min-height:44px;min-width:44px;border-radius:12px;background:var(--c2);color:var(--tx);display:inline-flex;align-items:center;justify-content:center}
+    .dd{position:absolute;right:0;top:52px;z-index:45;width:220px;background:var(--cd);border:1px solid var(--bd);border-radius:16px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:4px}
+    .ddi{min-height:42px;padding:0 12px;border-radius:10px;text-align:left;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+    .ddi:hover{background:var(--c2)}
+    main{flex:1;width:100%;max-width:1152px;margin:0 auto;padding:16px 16px 96px}
+    .cd{background:var(--cd);border:1px solid var(--bd);border-radius:16px;padding:16px}
+    .btn{min-height:44px;padding:0 16px;border-radius:12px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+    .btn:disabled{opacity:.45;cursor:not-allowed}
+    .bp{background:var(--ac);color:var(--ai)}
+    .bs{background:var(--c2);color:var(--tx)}
+    .bs:hover{background:var(--c2h)}
+    .bdg{background:var(--rb);color:var(--ri)}
+    .bsm{min-height:38px;padding:0 12px;font-size:12px;font-weight:600}
+    .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .sg{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+    .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .tg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+    .ai-h{background:var(--cd);border:1px solid rgba(34,197,94,.35);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+    @media(min-width:640px){.kpis{grid-template-columns:repeat(4,1fr)}.tg{grid-template-columns:repeat(5,1fr)}}
+    @media(min-width:900px){.dnav{display:flex}.mbn{display:none!important}main{padding-bottom:32px}.sg{grid-template-columns:5fr 7fr}.bsg{grid-template-columns:7fr 5fr!important}.ai-h{flex-direction:row;align-items:center;justify-content:space-between}}
+    .mbn{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(13,24,18,.96);backdrop-filter:blur(10px);border-top:1px solid var(--bd);display:flex}
+    .mtb{flex:1;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--mu)}
+    .mtb.act{color:var(--ac)}
+    .fab{position:fixed;right:16px;bottom:76px;z-index:32;min-height:50px;padding:0 16px;border-radius:16px;background:var(--ac);color:var(--ai);font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:8px;box-shadow:0 12px 28px rgba(0,0,0,.5)}
+    @media(min-width:900px){.fab{bottom:24px}}
+    .btb{position:sticky;top:62px;z-index:20;background:rgba(9,17,13,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd);margin:-16px -16px 16px;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .ppr{position:relative;background:#fff;color:#12306e;border-radius:14px;padding:12px;box-shadow:0 14px 36px rgba(0,0,0,.45);user-select:none}
+    .phd{position:relative;z-index:10;background:#0a5a28;border-radius:14px;padding:8px 14px;display:flex;align-items:center;gap:8px;color:#fff}
+    .phd input{background:transparent;border:none;color:#fff;text-align:center;padding:2px 4px;min-height:28px}
+    .ptbl{border:2px solid #0a5a28;border-radius:10px;overflow:hidden;margin-top:8px}
+    .pth,.prow{display:grid;grid-template-columns:34px 1fr 92px}
+    .pth{background:#0a5a28;color:#fff;font-size:12px;font-weight:700;text-align:center;padding:9px 0}
+    .pth>div+div{border-left:1px solid rgba(255,255,255,.4)}
+    .prow{height:52px;border-top:2px solid #0a5a28}
+    .prow>div+div{border-left:2px solid #0a5a28}
+    .pcv{position:absolute;inset:0;width:100%;height:100%;z-index:10;touch-action:none}
+    .bsb{position:fixed;bottom:0;left:0;right:0;z-index:35;background:rgba(13,24,18,.96);backdrop-filter:blur(10px);border-top:1px solid var(--bd);padding:10px 16px}
+    .mbk{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+    .mf{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;padding:16px}
+    .mc{background:var(--cd);border:1px solid var(--bd);border-radius:18px;max-width:460px;width:100%;max-height:88vh;overflow-y:auto;padding:20px}
+    .aim{width:100%;max-width:680px;height:88vh;background:var(--bg);border:1px solid var(--bd);border-radius:18px;display:flex;flex-direction:column;overflow:hidden}
+    .aims{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+    .bu{align-self:flex-end;max-width:85%;background:var(--ac);color:var(--ai);font-weight:600;border-radius:16px;padding:10px 14px;font-size:14px;line-height:1.5;white-space:pre-wrap}
+    .ba{align-self:flex-start;max-width:90%;background:var(--cd);border:1px solid var(--bd);color:var(--tx);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.55}
+    .chp{font-size:11px;font-weight:600;padding:4px 9px;border-radius:8px;background:var(--c2);color:var(--ac);display:inline-block}
+    .fbtn{font-size:11px;padding:5px 10px;border-radius:8px;background:var(--in);border:1px solid var(--bd);color:var(--mu)}
+    .fbtn:hover{color:var(--tx);border-color:var(--ac)}
+    .tst{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);z-index:70;background:var(--tx);color:var(--bg);font-weight:700;font-size:13px;padding:10px 18px;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.5);white-space:nowrap}
+    .lr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 8px;border-bottom:1px solid var(--bd);width:100%;text-align:left}
+    .lr:last-child{border-bottom:none}
+    .lr:hover{background:rgba(27,50,38,.35);border-radius:10px}
+    #rcpt{display:none}
+    @media print{body>*:not(#rcpt){display:none!important}#rcpt{display:block!important;background:#fff}#rcpt img{width:49%;vertical-align:top}}
+  </style>
+</head>
+<body>
+  <div id="app" class="sh"></div>
+  <div id="mr"></div>
+  <div id="tr"></div>
+  <div id="rcpt"></div>
+  <script>
+    (function () {
+      const SK = "sd1";
+      const STATES = ["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Andaman and Nicobar Islands","Chandigarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Jammu and Kashmir","Ladakh","Lakshadweep","Puducherry"];
+      const TYPES = ["Kirana / Grocery","General Store","Cloth / Garments","Medical Store","Mobile & Electronics","Hardware","Sweet & Bakery","Stationery","Vegetable & Fruit","Other"];
+      const p2 = (n) => String(n).padStart(2, "0"), p3 = (n) => String(n).padStart(3, "0");
+      const today = () => { const d = new Date(); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
+      const dtOf = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
+      const rs = (n) => "₹" + (Math.round((Number(n) || 0) * 100) / 100).toLocaleString("en-IN");
+      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+      const emptyDB = () => ({ seq: 0, shop: "Smart Dukaan", slog: "Good Product • Better Service", bills: [], stock: [], products: [], ud: [], bc: 50, cut: 0, scratched: 0, tokUsed: 0 });
+      const demoDB = () => {
+        const d = today(), now = Date.now(), yTs = now - 86400000, y = dtOf(yTs);
+        return {
+          seq: 4, shop: "Sharma Kirana Store", slog: "Fresh Quality • Fair Price",
+          user: { name: "Rajesh Sharma", phone: "9876543210", state: "Uttar Pradesh", district: "Lucknow", address: "Gomti Nagar, Sector 4, 226010", shopType: "Kirana / Grocery", shopName: "Sharma Kirana Store" },
+          products: [
+            { id: 1, n: "Basmati Rice 1kg", c: "Grains", b: 78, s: 95, q: 36, k: "890101" },
+            { id: 2, n: "Aashirvaad Atta 5kg", c: "Grains", b: 215, s: 250, q: 14, k: "890102" },
+            { id: 3, n: "Fortune Mustard Oil 1L", c: "Oil", b: 132, s: 155, q: 4, k: "890103" },
+            { id: 4, n: "Sugar 1kg", c: "Grains", b: 40, s: 46, q: 28, k: "890104" },
+            { id: 5, n: "Tata Tea Gold 250g", c: "Tea", b: 120, s: 145, q: 0, k: "890105" },
+            { id: 6, n: "Toor Dal 1kg", c: "Pulses", b: 135, s: 160, q: 3, k: "890106" },
+            { id: 7, n: "Parle-G Family Pack", c: "Snacks", b: 22, s: 25, q: 45, k: "890107" }
+          ],
+          stock: [
+            { ts: yTs, date: y, type: "in", n: "Basmati Rice 1kg", q: 40, cost: 78 },
+            { ts: now - 10800000, date: d, type: "out", n: "Basmati Rice 1kg", q: 4, cost: 78 },
+            { ts: now - 7200000, date: d, type: "out", n: "Fortune Mustard Oil 1L", q: 2, cost: 132 }
+          ],
+          bills: [
+            { no: "SD-004", ts: now - 7200000, date: d, name: "Ramesh Verma", phone: "9811223344", items: [{ n: "Basmati Rice 1kg", q: 2, r: 95 }, { n: "Fortune Mustard Oil 1L", q: 1, r: 155 }], total: 345, pay: "upi", shop: "Sharma Kirana Store", slog: "Fresh Quality • Fair Price", st: [] },
+            { no: "SD-003", ts: now - 14400000, date: d, name: "Suresh Gupta", phone: "9822334455", items: [{ n: "Aashirvaad Atta 5kg", q: 1, r: 250 }, { n: "Sugar 1kg", q: 2, r: 46 }], total: 342, pay: "credit", shop: "Sharma Kirana Store", slog: "Fresh Quality • Fair Price", st: [] },
+            { no: "SD-002", ts: now - 18000000, date: d, name: "Anita Devi", phone: "9833445566", items: [{ n: "Toor Dal 1kg", q: 2, r: 160 }, { n: "Parle-G Family Pack", q: 2, r: 25 }], total: 370, pay: "cash", shop: "Sharma Kirana Store", slog: "Fresh Quality • Fair Price", st: [] },
+            { no: "SD-001", ts: yTs, date: y, name: "Mohan Lal", phone: "9844556677", items: [{ n: "Basmati Rice 1kg", q: 4, r: 95 }], total: 380, pay: "credit", shop: "Sharma Kirana Store", slog: "Fresh Quality • Fair Price", st: [] }
+          ],
+          ud: [
+            { id: now - 14400000, ts: now - 14400000, name: "Suresh Gupta", phone: "9822334455", amt: 342, note: "Bill SD-003", bill: "SD-003" },
+            { id: yTs, ts: yTs, name: "Mohan Lal", phone: "9844556677", amt: 380, note: "Bill SD-001", bill: "SD-001" }
+          ],
+          bc: 46, cut: 4, scratched: 0, tokUsed: 0
+        };
+      };
+      function loadDB() {
+        try {
+          const p = JSON.parse(localStorage.getItem(SK) || "null");
+          if (!p) return emptyDB();
+          return Object.assign(emptyDB(), p, {
+            bills: Array.isArray(p.bills) ? p.bills : [], stock: Array.isArray(p.stock) ? p.stock : [],
+            products: Array.isArray(p.products) ? p.products : [], ud: Array.isArray(p.ud) ? p.ud : []
+          });
+        } catch { return emptyDB(); }
+      }
+      const saveDB = () => { try { localStorage.setItem(SK, JSON.stringify(S.db)); } catch {} };
+      const ukey = (e) => (e.phone || "").replace(/\D/g, "").slice(-10) || (e.name || "").trim().toLowerCase();
+      function ucust(ud) {
+        const m = {};
+        ud.forEach((e) => {
+          const k = ukey(e); if (!k) return;
+          const c = m[k] || (m[k] = { k, name: "", phone: "", bal: 0, last: 0 });
+          c.bal += e.amt;
+          if (e.ts >= c.last) { c.last = e.ts; c.name = e.name || c.name; }
+          if (e.phone) c.phone = e.phone;
+        });
+        return Object.values(m);
+      }
+
+      const S = {
+        db: loadDB(), tab: 0, homeDate: today(), menu: false, modal: null, vb: null, lk: null,
+        sq: "", eid: null, hq: "", hd: "", uq: "", aiOpen: false, aiLang: "auto", aiMsgs: [], aiMic: false, aiSpk: null,
+        obStep: 1, ob: { name: "", phone: "", state: "", district: "", address: "", agreed: false, shopType: "", shopName: "" },
+        b: { pay: "cash", mode: "pen", rows: 5, rd: null, man: false, mN: "", mP: "", mI: "", mQ: "1", mA: "", vc: false, vLis: false, vLive: "", vMan: "", vLang: 0, st: [], h: [], r: [], cur: null, down: false }
+      };
+
+      let tt = null;
+      const toast = (m) => { document.getElementById("tr").innerHTML = `<div class="tst">${esc(m)}</div>`; clearTimeout(tt); tt = setTimeout(() => { document.getElementById("tr").innerHTML = ""; }, 2600); };
+
+      /* --- 100% Offline Local Dukaan AI Engine --- */
+      function analytics(db) {
+        const d = today(), yest = dtOf(Date.now() - 86400000), mp = d.slice(0, 7);
+        const ds = (dt) => {
+          const l = db.bills.filter((b) => b.date === dt);
+          const c = l.filter((b) => b.pay === "cash").reduce((a, b) => a + b.total, 0);
+          const u = l.filter((b) => b.pay === "upi").reduce((a, b) => a + b.total, 0);
+          const k = l.filter((b) => b.pay === "credit").reduce((a, b) => a + b.total, 0);
+          return { n: l.length, t: c + u + k, c, u, k, l };
+        };
+        const td = ds(d), yd = ds(yest), mb = db.bills.filter((b) => b.date.slice(0, 7) === mp);
+        const mt = mb.reduce((a, b) => a + b.total, 0);
+        const pend = ucust(db.ud).filter((c) => c.bal > 0.5).sort((a, b) => b.bal - a.bal);
+        const pTot = pend.reduce((a, c) => a + c.bal, 0);
+        const out = db.products.filter((p) => p.q <= 0), low = db.products.filter((p) => p.q > 0 && p.q <= 5);
+        const buyV = db.products.reduce((a, p) => a + p.q * p.b, 0), sellV = db.products.reduce((a, p) => a + p.q * p.s, 0);
+        const imap = {};
+        db.bills.forEach((b) => b.items.forEach((it) => { const cur = imap[it.n] || (imap[it.n] = { n: it.n, q: 0, rev: 0 }); cur.q += it.q; cur.rev += it.q * it.r; }));
+        const top = Object.values(imap).sort((a, b) => b.rev - a.rev).slice(0, 5);
+        const tok = Math.max(0, (db.scratched || 0) - (db.tokUsed || 0));
+        return { d, yest, td, yd, mb, mt, pend, pTot, out, low, buyV, sellV, top, tok };
+      }
+      const dLang = (q, pref) => pref !== "auto" ? pref : /[\u0900-\u097f]/.test(q) ? "hi" : /\b(aaj|kal|kitna|kitne|kaun|kya|batao|dekho|dikhao|udhar|baki|kamai|mahine|mahina|dukaan|bikri|saman|khatam|kam|sab|detail)\b/i.test(q) ? "hinglish" : "en";
+
+      function snapshot(db, pref) {
+        const a = analytics(db), L = pref === "auto" ? "hinglish" : pref;
+        if (L === "hi") return {
+          h: "दुकान का ताज़ा हिसाब",
+          pts: [`आज की बिक्री: ${rs(a.td.t)} (${a.td.n} बिल — कैश ${rs(a.td.c)}, UPI ${rs(a.td.u)}, उधार ${rs(a.td.k)})।`, `कुल बाकी उधार: ${rs(a.pTot)} (${a.pend.length} ग्राहक)।`, `स्टॉक: ${db.products.length} सामान, ${a.out.length} खत्म, ${a.low.length} कम।`, a.out.length ? `सुझाव: ${a.out.map((p) => p.n).slice(0, 3).join(", ")} फिर मंगाएं।` : a.pend.length ? `सुझाव: ${a.pend[0].name} (${rs(a.pend[0].bal)}) को रिमाइंडर भेजें।` : "सुझाव: सब ठीक चल रहा है!"]
+        };
+        if (L === "en") return {
+          h: "Instant Dukaan Snapshot",
+          pts: [`Today's Sales: ${rs(a.td.t)} (${a.td.n} bills — Cash ${rs(a.td.c)}, UPI ${rs(a.td.u)}, Udhar ${rs(a.td.k)}).`, `Pending Udhar: ${rs(a.pTot)} from ${a.pend.length} customer(s).`, `Stock: ${db.products.length} items, ${a.out.length} out of stock, ${a.low.length} low.`, a.out.length ? `Tip: Restock ${a.out.map((p) => p.n).slice(0, 3).join(", ")} soon.` : a.pend.length ? `Tip: Follow up with ${a.pend[0].name} (${rs(a.pend[0].bal)}).` : "Tip: Stock and udhar look healthy!"]
+        };
+        return {
+          h: "Dukaan Ka Taaza Hisab",
+          pts: [`Aaj ki bikri: ${rs(a.td.t)} (${a.td.n} bills — Cash ${rs(a.td.c)}, UPI ${rs(a.td.u)}, Udhar ${rs(a.td.k)}).`, `Kul baki udhar: ${rs(a.pTot)} (${a.pend.length} customers par baki).`, `Stock: ${db.products.length} items, ${a.out.length} khatam aur ${a.low.length} kam bache hain.`, a.out.length ? `Tip: ${a.out.map((p) => p.n).slice(0, 3).join(", ")} jaldi mangwayein.` : a.pend.length ? `Tip: Sabse zyada udhar ${a.pend[0].name} (${rs(a.pend[0].bal)}) par hai.` : "Tip: Dukaan ka hisab bilkul theek chal raha hai!"]
+        };
+      }
+
+      function askAI(raw, db, pref) {
+        const q = String(raw || "").trim(), ql = q.toLowerCase(), L = dLang(q, pref), a = analytics(db);
+        const cm = ucust(db.ud).find((c) => c.name && ql.includes(c.name.toLowerCase())) || db.bills.find((b) => b.name && b.name.toLowerCase() !== "walk-in" && ql.includes(b.name.toLowerCase()));
+        if (cm && /udhar|udhaar|baki|due|balance|hisab|khata|bill|parchi|कितना|उधार|बाकी|बिल/.test(ql)) {
+          const uc = a.pend.find((c) => c.name.toLowerCase() === cm.name.toLowerCase()), cb = db.bills.filter((b) => b.name.toLowerCase() === cm.name.toLowerCase());
+          const bal = uc ? uc.bal : 0, tot = cb.reduce((s, b) => s + b.total, 0);
+          return { ans: `${cm.name} (${L === "en" ? "Account" : "Hisab"}):\n• Pending Udhar: ${rs(bal)}\n• Total Bills: ${cb.length} (${rs(tot)})\n${cb.length ? "• Latest: " + cb[0].no + " (" + cb[0].date + ") " + rs(cb[0].total) : ""}`, hi: [`${cm.name}: ${rs(bal)}`, `Bills: ${cb.length}`], fu: ["Pending udhar dikhao", "Aaj ki bikri batao"] };
+        }
+        const bm = q.match(/sd-\d+/i);
+        if (bm) {
+          const f = db.bills.find((b) => b.no.toLowerCase() === bm[0].toLowerCase());
+          if (f) return { ans: `${f.no} (${f.date}):\n• Customer: ${f.name} ${f.phone}\n• Payment: ${f.pay.toUpperCase()} — ${rs(f.total)}\n• Items: ${f.items.map((i) => `${i.n} x${i.q} (${rs(i.q * i.r)})`).join(", ")}`, hi: [`${f.no}: ${rs(f.total)}`, f.pay.toUpperCase()], fu: ["Aaj ki bikri batao", "Pending udhar dikhao"] };
+        }
+        const pm = db.products.find((p) => ql.includes(p.n.toLowerCase()) || p.n.toLowerCase().split(/\s+/).some((w) => w.length > 2 && ql.includes(w)));
+        if (pm && /stock|qty|kitna|baki|price|rate|dam|hai|स्टॉक|कितना|दाम/.test(ql)) {
+          return { ans: `${pm.n} (${pm.c || "General"}):\n• Qty Left: ${pm.q} (${pm.q <= 0 ? "Out of Stock" : pm.q <= 5 ? "Low Stock" : "In Stock"})\n• Buy: ${rs(pm.b)} | Sell: ${rs(pm.s)}`, hi: [`Qty: ${pm.q}`, `Sell: ${rs(pm.s)}`], fu: ["Kam stock check karo", "Saara stock dikhao"] };
+        }
+        if (/aaj|today|आज|bikri|sale|sales|cash|upi|kamai|बिक्री|कैश|यूपीआई/.test(ql) && !/month|mahine|mahina|महीने|महीना/.test(ql)) {
+          if (/kal|yesterday|कल/.test(ql)) return { ans: `Kal (${a.yest}): ${rs(a.yd.t)} (${a.yd.n} bills)\n• Cash: ${rs(a.yd.c)} | UPI: ${rs(a.yd.u)} | Udhar: ${rs(a.yd.k)}`, hi: [`Kal: ${rs(a.yd.t)}`, `Bills: ${a.yd.n}`], fu: ["Aaj ki bikri batao", "Is mahine ki kamai?"] };
+          if (!a.td.n) return { ans: L === "en" ? `No bills today (${a.d}) yet. Month total: ${rs(a.mt)}, Pending udhar: ${rs(a.pTot)}.` : `Aaj (${a.d}) abhi koi bill nahi kata hai. Is mahine ki bikri ${rs(a.mt)} aur baki udhar ${rs(a.pTot)} hai.`, hi: ["Today: ₹0", `Month: ${rs(a.mt)}`], fu: ["Is mahine ki kamai?", "Pending udhar dikhao"] };
+          const bl = a.td.l.slice(0, 5).map((b) => `• ${b.no} (${b.name}): ${rs(b.total)} [${b.pay.toUpperCase()}]`).join("\n");
+          return { ans: `${L === "en" ? "Today" : "Aaj"} (${a.d}): ${rs(a.td.t)} (${a.td.n} bills)\n• Cash: ${rs(a.td.c)} | UPI: ${rs(a.td.u)} | Udhar: ${rs(a.td.k)}\n\nBills:\n${bl}`, hi: [`Today: ${rs(a.td.t)}`, `Cash: ${rs(a.td.c)}`, `UPI: ${rs(a.td.u)}`], fu: ["Pending udhar dikhao", "Kam stock check karo"] };
+        }
+        if (/month|mahine|mahina|महीने|महीना|top|best/.test(ql)) {
+          const ts = a.top.length ? a.top.map((t, i) => `${i + 1}. ${t.n}: ${t.q} qty (${rs(t.rev)})`).join("\n") : "No sales yet.";
+          return { ans: `${L === "en" ? "This Month" : "Is Mahine"} (${a.d.slice(0, 7)}): ${rs(a.mt)} (${a.mb.length} bills)\n\nTop Items:\n${ts}`, hi: [`Month: ${rs(a.mt)}`, `Bills: ${a.mb.length}`], fu: ["Aaj ki bikri batao", "Pending udhar dikhao"] };
+        }
+        if (/udhar|udhaar|credit|baki|due|khata|उधार|बाकी|खाता/.test(ql)) {
+          if (!a.pend.length) return { ans: L === "en" ? "No pending udhar right now." : "Abhi kisi par koi udhar baki nahi hai.", hi: ["Pending: ₹0"], fu: ["Aaj ki bikri batao", "Stock check karo"] };
+          return { ans: `Pending Udhar: ${rs(a.pTot)} (${a.pend.length} customers)\n` + a.pend.map((c, i) => `${i + 1}. ${c.name || "Unknown"} (${c.phone || "-"}): ${rs(c.bal)}`).join("\n"), hi: [`Udhar: ${rs(a.pTot)}`, `${a.pend.length} Customers`], fu: ["Aaj ki bikri batao", "Kam stock check karo"] };
+        }
+        if (/kam|low|khatam|out|zero|खत्म|कम/.test(ql)) {
+          return { ans: `Stock Alert:\n• Out of Stock (0): ${a.out.length ? a.out.map((p) => p.n).join(", ") : "None"}\n• Low Stock (1–5): ${a.low.length ? a.low.map((p) => `${p.n} (${p.q})`).join(", ") : "None"}`, hi: [`Out: ${a.out.length}`, `Low: ${a.low.length}`], fu: ["Saara stock dikhao", "Aaj ki bikri batao"] };
+        }
+        if (/stock|product|saman|item|स्टॉक|सामान/.test(ql)) {
+          if (!db.products.length) return { ans: "Stock me abhi koi product nahi hai.", hi: ["0 Items"], fu: ["Aaj ki bikri batao"] };
+          return { ans: `Total ${db.products.length} items (Buy ${rs(a.buyV)}, Sell ${rs(a.sellV)}):\n` + db.products.slice(0, 15).map((p) => `• ${p.n}: ${p.q} qty (${rs(p.s)})`).join("\n"), hi: [`${db.products.length} Items`, `Value: ${rs(a.sellV)}`], fu: ["Kam stock check karo", "Pending udhar dikhao"] };
+        }
+        if (/bill|parchi|बिल/.test(ql)) {
+          return { ans: db.bills.length ? `Recent Bills (${db.bills.length}):\n` + db.bills.slice(0, 8).map((b) => `• ${b.no} (${b.date}) — ${b.name}: ${rs(b.total)} [${b.pay}]`).join("\n") : "No bills yet.", hi: [`Total: ${db.bills.length}`, `Left: ${db.bc}`], fu: ["Aaj ki bikri batao"] };
+        }
+        return { ans: `${db.shop} Summary:\n• Today (${a.d}): ${rs(a.td.t)} (${a.td.n} bills)\n• Month: ${rs(a.mt)}\n• Pending Udhar: ${rs(a.pTot)} (${a.pend.length} customers)\n• Stock: ${db.products.length} items (${a.out.length} out, ${a.low.length} low)\n• Bill Credits: ${db.bc} | Tokens: ₹${a.tok}`, hi: [`Today: ${rs(a.td.t)}`, `Udhar: ${rs(a.pTot)}`, `Items: ${db.products.length}`], fu: ["Aaj ki bikri batao", "Pending udhar dikhao", "Kam stock check karo"] };
+      }
+
+      /* --- Canvas Bill Renderer & Voice Parser --- */
+      const defLay = (n) => { const w = 318, th = 36 + n * 52 + 4, ty = 306, tby = ty + th + 14, fy = tby + 58; return { w, h: fy + 70, hd: [0,0,w,64], pill: [0,74,110,38], bno: [168,70,150,48], cn: [130,124,188,52], cp: [100,184,218,52], pay: [0,248,w,48], tbl: [0,ty,w,th], th: [0,ty,w,36], tb: [0,tby,w,44], ft: [0,fy,w,60], n }; };
+      function drawBill(c, b, lbl, sc = 2) {
+        const L = b.lay || defLay(Math.max(5, b.items.length)), m = 24, g = c.getContext("2d"), G = "#0a5a28";
+        if (!g) return;
+        c.width = L.w * sc; c.height = (L.h + m) * sc; g.scale(sc, sc); g.fillStyle = "#fff"; g.fillRect(0, 0, L.w, L.h + m); g.textBaseline = "middle";
+        const T = (t, x, y, f, fo, al = "left") => { g.fillStyle = f; g.font = fo; g.textAlign = al; g.fillText(t, x, y); };
+        const RR = (r, d, fl, st) => { g.beginPath(); g.roundRect ? g.roundRect(r[0], r[1], r[2], r[3], d) : g.rect(r[0], r[1], r[2], r[3]); if (fl) { g.fillStyle = fl; g.fill(); } if (st) { g.strokeStyle = st; g.lineWidth = 2; g.stroke(); } };
+        const LN = (x1, y1, x2, y2, cl) => { g.strokeStyle = cl; g.lineWidth = 2; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+        if (lbl) T(lbl, L.w / 2, m / 2, "#666", "bold 12px sans-serif", "center");
+        g.translate(0, m);
+        const [hx, hy, hw, hh] = L.hd; RR(L.hd, 16, G);
+        T("🛒", hx + 34, hy + hh / 2, "#fff", "28px sans-serif", "center");
+        T(b.shop || "Smart Dukaan", hx + hw / 2, hy + hh * .38, "#fff", "bold 20px sans-serif", "center");
+        T(b.slog || "", hx + hw / 2, hy + hh * .74, "#fff", "italic 12px sans-serif", "center");
+        RR(L.pill, 10, G); T("BILL", L.pill[0] + L.pill[2] / 2, L.pill[1] + L.pill[3] / 2, "#fff", "bold 20px sans-serif", "center");
+        RR(L.bno, 10, null, "#333"); T("Bill No. : " + b.no.slice(3), L.bno[0] + 10, L.bno[1] + L.bno[3] * .33, "#111", "bold 14px sans-serif"); T("Date : " + new Date(b.ts).toLocaleDateString(), L.bno[0] + 10, L.bno[1] + L.bno[3] * .7, "#111", "12px sans-serif");
+        [[L.cn, "Customer Name :"], [L.cp, "Mobile No. :"]].forEach(([r, t]) => { T(t, r[0] - 4, r[1] + r[3] / 2, "#111", "bold 13px sans-serif", "right"); LN(r[0], r[1] + r[3], r[0] + r[2], r[1] + r[3], "#222"); });
+        const [px, py, pw, ph] = L.pay, w3 = pw / 3, pi = ["cash", "credit", "upi"].indexOf(b.pay);
+        if (pi >= 0) { g.save(); RR(L.pay, 16); g.clip(); g.fillStyle = "#e6f4ea"; g.fillRect(px + pi * w3, py, w3, ph); g.restore(); }
+        RR(L.pay, 16, null, "#222");
+        ["Cash", "Udhar", "UPI"].forEach((t, k) => { const x = px + k * w3; if (k) LN(x, py, x, py + ph, "#222"); RR([x + w3 * .14, py + ph / 2 - 12, 24, 24], 7, null, "#222"); if (k === pi) T("✔", x + w3 * .14 + 12, py + ph / 2, G, "bold 18px sans-serif", "center"); T(t, x + w3 * .14 + 34, py + ph / 2, "#111", "bold 15px sans-serif"); });
+        const [tx0, ty0, tw, th0] = L.tbl, hh2 = L.th[3], c1 = tx0 + 30, c2 = tx0 + tw - 90;
+        g.save(); RR(L.tbl, 10); g.clip(); g.fillStyle = G; g.fillRect(tx0, L.th[1], tw, hh2); g.restore();
+        for (let k = 0; k < L.n; k++) { const y = L.th[1] + hh2 + k * 52; LN(tx0, y, tx0 + tw, y, G); T(String(k + 1), tx0 + 15, y + 26, "#111", "bold 16px sans-serif", "center"); }
+        LN(c1, L.th[1] + hh2, c1, ty0 + th0, G); LN(c2, L.th[1] + hh2, c2, ty0 + th0, G);
+        T("S.No.", tx0 + 15, L.th[1] + hh2 / 2, "#fff", "bold 11px sans-serif", "center"); T("Item Name", (c1 + c2) / 2, L.th[1] + hh2 / 2, "#fff", "bold 11px sans-serif", "center"); T("Amount (₹)", tx0 + tw - 45, L.th[1] + hh2 / 2, "#fff", "bold 11px sans-serif", "center");
+        RR(L.tbl, 10, null, G);
+        const [bx, by, bw, bh] = L.tb; RR([bx + bw - 250, by, 100, bh], 12, G); T("Total :", bx + bw - 200, by + bh / 2, "#fff", "bold 18px sans-serif", "center"); RR([bx + bw - 150, by, 150, bh], 12, null, G); T(rs(b.total), bx + bw - 10, by + bh / 2, "#111", "bold 18px sans-serif", "right");
+        const [fx, fy, fw, fh] = L.ft; T("Thank You !", fx, fy + 22, G, "italic bold 26px cursive"); T("Visit Again...", fx, fy + 54, G, "italic 14px sans-serif"); LN(fx + fw - 150, fy + fh - 22, fx + fw, fy + fh - 22, "#111"); T("Authorized Signatory", fx + fw - 75, fy + fh - 9, "#111", "12px sans-serif", "center");
+        if (!(b.st && b.st.length)) {
+          T(b.name || "", L.cn[0] + 6, L.cn[1] + L.cn[3] - 16, "#12306e", "bold 16px sans-serif"); T(b.phone || "", L.cp[0] + 6, L.cp[1] + L.cp[3] - 16, "#12306e", "bold 16px sans-serif");
+          b.items.forEach((it, k) => { const y = L.th[1] + hh2 + k * 52 + 26; T(it.q > 1 ? `${it.n} ×${it.q}` : it.n, c1 + 8, y, "#12306e", "14px sans-serif"); T(rs(it.q * it.r), tx0 + tw - 8, y, "#12306e", "bold 14px sans-serif", "right"); });
+        } else {
+          const o = document.createElement("canvas"); o.width = L.w * sc; o.height = L.h * sc; const og = o.getContext("2d");
+          if (og) {
+            og.scale(sc, sc); og.lineCap = "round"; og.lineJoin = "round";
+            b.st.forEach((s) => { const p = s.p; if (!p.length) return; og.globalCompositeOperation = s.e ? "destination-out" : "source-over"; og.strokeStyle = s.e ? "#000" : "#12306e"; og.lineWidth = s.e ? 24 : 2.4; og.beginPath(); og.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) og.quadraticCurveTo(p[i - 2], p[i - 1], (p[i - 2] + p[i]) / 2, (p[i - 1] + p[i + 1]) / 2); og.lineTo(p[p.length - 2] + (p.length === 2 ? 0.1 : 0), p[p.length - 1]); og.stroke(); });
+            og.globalCompositeOperation = "source-over"; g.drawImage(o, 0, 0, L.w, L.h);
+          }
+        }
+      }
+      const thumb = (b) => { try { const c = document.createElement("canvas"); drawBill(c, b, "", 0.65); return c.toDataURL("image/jpeg", 0.7); } catch { return ""; } };
+      const bTxt = (b) => `${b.shop || S.db.shop} — ${b.no}\n${new Date(b.ts).toLocaleString()}\n${b.name}\n` + b.items.map((i) => `${i.n} x${i.q} = ${rs(i.q * i.r)}`).join("\n") + `\nTotal: ${rs(b.total)} (${b.pay})`;
+      function wa(ph, txt) { const n = (ph || "").replace(/\D/g, "").slice(-10), a = document.createElement("a"); a.href = `https://wa.me/${n ? "91" + n : ""}?text=${encodeURIComponent(txt)}`; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); }
+      function parseV(t) {
+        let s = " " + String(t).toLowerCase().replace(/[,।.]/g, " ") + " ", o = { name: "", phone: "", pay: "", items: [] };
+        const pm = s.match(/(?:\d[ -]?){9}\d/); if (pm) { o.phone = pm[0].replace(/\D/g, ""); s = s.replace(pm[0], " "); }
+        if (/\b(udhar|udhaar|credit|baki)\b|उधार/.test(s)) o.pay = "credit"; else if (/\b(upi|phonepe|gpay|paytm)\b|यूपीआई/.test(s)) o.pay = "upi"; else if (/\b(cash|nagad)\b|कैश|नकद/.test(s)) o.pay = "cash";
+        s = s.replace(/\b(udhar|udhaar|credit|baki|upi|phonepe|gpay|paytm|cash|nagad)\b|उधार|यूपीआई|कैश|नकद/g, " ");
+        const m = s.match(/(?:name|naam|customer|grahak|नाम)\s+([a-z\u0900-\u097f]+)/) || s.match(/([a-z\u0900-\u097f]+)\s+(?:ka|ki|ke|ko)\s+(?:bill|liye)/);
+        if (m) { o.name = m[1].replace(/^./, (c) => c.toUpperCase()); s = s.replace(m[0], " "); }
+        s = s.replace(/\b(rupaye|rupay|rupees|rupee|rs|mobile|mob|number|aur|and|bill)\b|₹|रुपये|और|मोबाइल|नंबर|बिल/g, " ");
+        const tk = s.trim().split(/\s+/).filter(Boolean), U = /^(kg|kilo|gm|gram|g|ltr|litre|l|ml|packet|pkt|pcs|piece|dozen|किलो|ग्राम|लीटर|पैकेट)$/; let cur = [];
+        for (let i = 0; i < tk.length; i++) { const w = tk[i]; if (/^\d+(\.\d+)?$/.test(w)) { if (tk[i + 1] && U.test(tk[i + 1])) cur.push(w + " " + tk[++i]); else if (cur.length) { o.items.push({ item: cur.join(" "), qty: 1, amount: +w }); cur = []; } } else cur.push(w); }
+        return o;
+      }
+
+      /* --- Views --- */
+      function vHome() {
+        const db = S.db, d = S.homeDate, dbills = db.bills.filter((b) => b.date === d), sp = (m) => dbills.filter((b) => !m || b.pay === m).reduce((a, b) => a + b.total, 0);
+        const ms = db.bills.filter((b) => b.date.slice(0, 7) === d.slice(0, 7)).reduce((a, b) => a + b.total, 0);
+        const ds = db.stock.filter((s) => s.date === d && s.type === "in").reduce((a, s) => a + s.q * s.cost, 0);
+        const udAll = ucust(db.ud).reduce((a, c) => a + Math.max(0, c.bal), 0);
+        const cc = new Set(dbills.map((b) => (b.name || "").trim().toLowerCase()).filter(Boolean)).size;
+        const ps = Math.max(0, Math.floor((db.cut || 0) / 5) - (db.scratched || 0)), grp = {};
+        dbills.forEach((b) => { const k = (b.name || "Walk-in").trim().toLowerCase(); (grp[k] = grp[k] || []).push(b); });
+        return `<div class="col">
+          <div class="sb fw">
+            <div><div class="xs mu">${db.user ? esc(db.user.shopType + " · " + db.user.district + ", " + db.user.state) : "Shop Overview"}</div>${ps > 0 ? `<button class="btn bs bsm" style="margin-top:6px;color:var(--ac)" data-act="open-scratch">🎁 ${ps} scratch card${ps > 1 ? "s" : ""} waiting</button>` : ""}</div>
+            <div class="row"><input type="date" value="${esc(d)}" id="home-date" style="width:auto" /><button class="btn bp" data-tab="1">+ New Bill</button></div>
+          </div>
+          <div class="ai-h">
+            <div><div style="font-size:16px;font-weight:700">🤖 Dukaan AI Sahayak</div><div class="xs mu" style="margin-top:3px">Dukaan ki aaj ki bikri, udhar baki, stock aur mahine ki kamai asaan bhasha mein poochhein.</div></div>
+            <div class="row fw"><button class="btn bs bsm" data-aiq="Aaj ki total bikri, cash, UPI aur udhar batao.">Aaj ki bikri batao</button><button class="btn bs bsm" data-aiq="Kis kis customer par kitna udhar baki hai?">Udhar list dekho</button><button class="btn bs bsm" data-aiq="Dukaan me kaun sa stock available hai aur kya kam hai?">Stock check karo</button><button class="btn bp bsm" data-aio="1">Open Dukaan AI</button></div>
+          </div>
+          <div class="kpis">
+            <div class="cd"><div class="xs mu">Today Sales</div><div class="fn" style="font-size:24px;font-weight:800;color:var(--ac);margin-top:4px">${rs(sp())}</div></div>
+            <div class="cd"><div class="xs mu">Bills</div><div class="fn" style="font-size:24px;font-weight:800;margin-top:4px">${dbills.length}</div></div>
+            <div class="cd"><div class="xs mu">Cash</div><div class="fn" style="font-size:24px;font-weight:800;margin-top:4px">${rs(sp("cash"))}</div></div>
+            <div class="cd"><div class="xs mu">UPI</div><div class="fn" style="font-size:24px;font-weight:800;margin-top:4px">${rs(sp("upi"))}</div></div>
+            <div class="cd"><div class="xs mu">Udhar of this day</div><div class="fn" style="font-size:24px;font-weight:800;color:var(--am);margin-top:4px">${rs(sp("credit"))}</div><div class="fn xs mu" style="margin-top:2px">All days: ${rs(udAll)}</div></div>
+            <div class="cd"><div class="xs mu">Customers</div><div class="fn" style="font-size:24px;font-weight:800;margin-top:4px">${cc}</div></div>
+            <div class="cd"><div class="xs mu">Stock Added</div><div class="fn" style="font-size:24px;font-weight:800;margin-top:4px">${rs(ds)}</div></div>
+            <div class="cd"><div class="xs mu">Month Sales</div><div class="fn" style="font-size:24px;font-weight:800;color:var(--ac);margin-top:4px">${rs(ms)}</div></div>
+          </div>
+          <div class="cd"><div style="font-size:14px;font-weight:700;margin-bottom:10px">Bills on ${esc(d)}</div>
+            ${!dbills.length ? `<div class="mu sm" style="padding:20px;text-align:center">No bills on ${esc(d)}. Tap <b>+ New Bill</b> to create one.</div>` : Object.values(grp).map((l) => `
+              <details open style="background:var(--in);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px">
+                <summary class="sb" style="font-weight:700;font-size:14px;cursor:pointer"><span>${esc(l[0].name || "Walk-in")}</span><span class="fn xs mu">${l.length} bill${l.length > 1 ? "s" : ""} · ${rs(l.reduce((a, b) => a + b.total, 0))}</span></summary>
+                <div class="tg">${l.map((b) => `<button data-vb="${esc(b.no)}" style="text-align:left"><div style="height:120px;border-radius:10px;overflow:hidden;background:#fff;border:1px solid var(--bd)"><img src="${thumb(b)}" alt="${esc(b.no)}" style="width:100%;height:100%;object-fit:cover;object-top;display:block"/></div><div class="xs tr" style="font-weight:700;margin-top:6px">${esc((b.name || "Walk-in").slice(0, 14))}_${esc(b.no.slice(3))}</div><div class="fn mu" style="font-size:11px">${rs(b.total)} · ${esc(b.pay)}</div></button>`).join("")}</div>
+              </details>`).join("")}
+          </div></div>`;
+      }
+
+      function vBill() {
+        const b = S.b, db = S.db, tot = b.rd ? Math.round(b.rd.items.reduce((s, i) => s + i.amount, 0)) : 0, ll = ["Auto", "हिंदी", "EN"];
+        return `<div style="padding-bottom:84px">
+          <div class="btb"><button class="btn bs bsm" data-tab="0">← Back</button><div class="row fw">
+            <button class="btn bsm ${b.mode === "pen" ? "bp" : "bs"}" data-bm="pen">✏️</button><button class="btn bsm ${b.mode === "er" ? "bp" : "bs"}" data-bm="er">🧽</button><button class="btn bsm ${b.mode === "sc" ? "bp" : "bs"}" data-bm="sc">✋</button>
+            <button class="btn bs bsm" data-act="b-undo">↩</button><button class="btn bs bsm" data-act="b-redo">↪</button><button class="btn bdg bsm" data-act="b-clear">🗑️</button>
+            <button class="btn bs bsm" data-act="t-man">${b.man ? "Hide Form" : "+ Type"}</button>
+          </div></div>
+          <div class="sg bsg">
+            <div>
+              <div id="paper" class="ppr">
+                <div id="p-hd" class="phd"><span style="font-size:28px">🛒</span><div style="flex:1;min-width:0"><input id="b-sn" value="${esc(db.shop)}" style="font-weight:800;font-size:19px" placeholder="Shop name"/><input id="b-slg" value="${esc(db.slog)}" style="font-style:italic;font-size:12px" placeholder="Slogan"/></div></div>
+                <div class="sb" style="margin-top:8px"><div id="p-pill" style="background:#0a5a28;color:#fff;font-weight:800;letter-spacing:5px;border-radius:10px;padding:4px 18px;font-size:20px">BILL</div><div id="p-bno" style="border:2px solid #333;border-radius:10px;padding:4px 12px;font-weight:700;color:#111;font-size:13px;background:#fff"><div>Bill No. : ${p3(db.seq + 1)}</div><div style="font-weight:400;font-size:11px">Date : ${new Date().toLocaleDateString()}</div></div></div>
+                <div class="col" style="gap:8px;margin-top:8px;font-weight:700;color:#111;font-size:13px">
+                  <div class="row"><span style="white-space:nowrap">Customer Name :</span><div id="p-cn" style="flex:1;min-height:52px;border-bottom:2px solid #222"></div></div>
+                  <div class="row"><span style="white-space:nowrap">Mobile No. :</span><div id="p-cp" style="flex:1;min-height:52px;border-bottom:2px solid #222"></div></div>
+                </div>
+                <div id="p-pay" style="position:relative;z-index:10;display:flex;border:2px solid #222;border-radius:14px;margin:10px 0;background:#fff;overflow:hidden">
+                  ${[["cash","Cash"],["credit","Udhar"],["upi","UPI"]].map(([v,l],i)=>`<button type="button" data-bp="${v}" style="flex:1;padding:8px 4px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:700;color:#111;${i<2?"border-right:2px solid #222;":""}${b.pay===v?"background:#e6f4ea;":""}"><span style="width:20px;height:20px;border:2px solid #222;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;color:#0a5a28">${b.pay===v?"✔":""}</span>${l}</button>`).join("")}
+                </div>
+                <div id="p-tbl" class="ptbl"><div id="p-th" class="pth"><div>S.No.</div><div>Item Name</div><div>Amount (₹)</div></div>${Array.from({length:b.rows}).map((_,i)=>`<div class="prow"><div style="display:flex;align-items:center;justify-content:center;font-weight:800;color:#111">${i+1}</div><div></div><div></div></div>`).join("")}</div>
+                <div id="p-tb" style="display:flex;justify-content:flex-end;margin-top:14px"><span style="background:#0a5a28;color:#fff;font-weight:800;font-size:18px;padding:8px 14px;border-radius:12px 0 0 12px">Total :</span><b class="fn" style="border:2px solid #0a5a28;border-left:none;border-radius:0 12px 12px 0;min-width:128px;padding:8px 12px;font-size:18px;text-align:right;color:#111">${rs(tot)}</b></div>
+                <div id="p-ft" style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:16px;color:#0a5a28"><div><div style="font-style:italic;font-weight:800;font-size:22px;line-height:1">Thank You !</div><div style="font-style:italic;font-size:13px;margin-top:4px">Visit Again...</div></div><div style="border-top:2px solid #111;color:#111;font-size:11px;padding-top:4px;width:140px;text-align:center">Authorized Signatory</div></div>
+                <canvas id="bcv" class="pcv" style="pointer-events:${b.mode === "sc" ? "none" : "auto"}"></canvas>
+              </div>
+              <div class="row fw" style="margin-top:12px"><button class="btn bs bsm" data-act="b-rows">+ Add 5 rows</button><button class="btn bsm ${b.vLis ? "bdg" : "bs"}" style="${b.vLis ? "" : "color:var(--ac)"}" data-act="b-voice">🎤 ${b.vLis ? "Listening…" : "Voice Bill"}</button><button class="btn bs bsm" data-act="b-vlang">${ll[b.vLang]}</button></div>
+            </div>
+            <div class="col">
+              <div class="cd"><div class="sb" style="margin-bottom:8px"><b class="sm">Bill Summary Preview</b><button class="xs" style="color:var(--ac);font-weight:700" data-act="t-man">${b.man ? "Close quick type" : "+ Type items"}</button></div>
+                ${b.rd ? `<div class="sb" style="font-weight:700;margin-bottom:8px"><span>${esc(b.rd.name || "Walk-in")}</span><span class="fn xs mu">${esc(b.rd.phone || "No phone")}</span></div>${b.rd.items.map((it, i) => `<div class="lr" style="padding:8px 0"><span class="sm">${i + 1}. ${esc(it.item)} × ${it.qty}</span><div class="row"><span class="fn" style="font-weight:700;color:var(--ac)">${rs(it.amount)}</span><button style="color:var(--ri)" data-dri="${i}">✕</button></div></div>`).join("")}` : `<div class="sm mu" style="line-height:1.55">Write on paper, use <b>Voice Bill</b>, or tap <b>+ Type items</b> to build your bill.</div>`}
+              </div>
+              ${b.man ? `<div class="cd col" style="gap:10px"><b class="sm">Quick Type Bill Item</b><div class="g2"><input id="m-n" value="${esc(b.mN)}" placeholder="Customer name"/><input id="m-p" value="${esc(b.mP)}" inputmode="numeric" maxlength="10" placeholder="Mobile no." class="fn"/></div>${db.products.length ? `<select id="m-pk"><option value="">Pick from stock (optional)</option>${db.products.map((p) => `<option value="${p.id}">${esc(p.n)} · ₹${p.s} (${p.q} left)</option>`).join("")}</select>` : ""}<div style="display:grid;grid-template-columns:2fr 1fr 1.2fr;gap:8px"><input id="m-i" value="${esc(b.mI)}" placeholder="Item name"/><input id="m-q" value="${esc(b.mQ)}" type="number" placeholder="Qty" class="fn"/><input id="m-a" value="${esc(b.mA)}" type="number" placeholder="₹ Amt" class="fn"/></div><button class="btn bs" style="color:var(--ac)" data-act="m-add">+ Add Item to Bill</button></div>` : ""}
+            </div>
+          </div>
+          ${b.vc ? `<div class="mbk"><div class="mc"><div class="sb" style="margin-bottom:10px"><b>${b.vLis ? "Listening…" : "Speak or type bill"}</b><button class="btn bdg bsm" data-act="vc-x">✕</button></div>${b.vLive ? `<div class="sm" style="color:var(--ac);margin-bottom:8px">${esc(b.vLive)}</div>` : ""}<textarea id="vc-t" rows="3" placeholder="Example: Ramesh 9876543210 rice 95 sugar 46 udhar">${esc(b.vMan)}</textarea><button class="btn bp w100" style="margin-top:10px" data-act="vc-ok">✔ Done — make bill</button></div></div>` : ""}
+          <div class="bsb"><div class="row" style="max-width:900px;margin:0 auto"><div style="flex:1;min-width:0"><div class="xs mu">Total · ${db.bc} bills left</div><div class="fn" style="font-size:22px;font-weight:800;color:var(--ac)">${rs(tot)}</div></div><button class="btn bs" data-act="b-chk">Check</button><button class="btn bp" data-act="b-sv">ENTER ✔</button></div></div>
+        </div>`;
+      }
+
+      function vStock() {
+        const db = S.db, q = S.sq.toLowerCase(), av = db.products.filter((p) => p.q > 0).length, ou = db.products.filter((p) => p.q <= 0).length;
+        const list = db.products.filter((p) => p.n.toLowerCase().includes(q) || (p.c || "").toLowerCase().includes(q));
+        const ep = S.eid ? db.products.find((p) => p.id === S.eid) : null;
+        return `<div class="col">
+          <input id="st-q" value="${esc(S.sq)}" placeholder="🔍 Search products or categories"/>
+          <div class="g2"><div class="cd"><div class="xs mu">Available Products</div><div class="fn" style="font-size:24px;font-weight:800;color:var(--ac);margin-top:4px">${av}</div></div><div class="cd"><div class="xs mu">Out of Stock</div><div class="fn" style="font-size:24px;font-weight:800;color:var(--rd);margin-top:4px">${ou}</div></div></div>
+          <div class="sg">
+            <div class="cd col" style="gap:10px"><div class="sb"><b class="sm">${ep ? "Edit Product" : "Add Product"}</b>${ep ? `<button class="xs mu" data-act="p-can">Cancel edit</button>` : ""}</div>
+              <div class="g2"><input id="p-n" value="${esc(ep ? ep.n : "")}" placeholder="Product name"/><input id="p-c" value="${esc(ep ? ep.c : "")}" placeholder="Category"/><input id="p-b" type="number" value="${ep ? ep.b : ""}" placeholder="Buy price ₹" class="fn"/><input id="p-s" type="number" value="${ep ? ep.s : ""}" placeholder="Sell price ₹" class="fn"/><input id="p-q" type="number" value="${ep ? ep.q : ""}" placeholder="Quantity" class="fn"/><input id="p-k" value="${esc(ep ? ep.k : "")}" placeholder="Barcode (optional)" class="fn"/></div>
+              <div class="row"><button class="btn bp" style="flex:1" data-act="p-sv">${ep ? "Update Product" : "Save Product"}</button>${ep ? `<button class="btn bdg" data-act="p-dl">Delete</button>` : ""}</div>
+            </div>
+            <div class="col">
+              <div class="cd"><div class="sm" style="font-weight:700;margin-bottom:8px">Inventory List</div>
+                ${!list.length ? `<div class="sm mu" style="padding:20px;text-align:center">No products yet — add your first product.</div>` : list.map((p) => `<button class="lr" data-ep="${p.id}"><div style="min-width:0"><div class="sm" style="font-weight:700">${esc(p.n)}</div><div class="xs mu tn" style="margin-top:2px">${esc(p.c || "General")} · Buy ${rs(p.b)} · Sell ${rs(p.s)}</div></div><div style="text-align:right;flex-shrink:0"><div class="fn" style="font-weight:800">${p.q}</div><div style="font-size:11px;font-weight:700;color:${p.q <= 0 ? "var(--rd)" : p.q <= 5 ? "var(--am)" : "var(--ac)"}">${p.q <= 0 ? "Out of stock" : p.q <= 5 ? "Low stock" : "In stock"}</div></div></button>`).join("")}
+              </div>
+              <div class="cd"><div class="sm mu" style="font-weight:700;margin-bottom:8px">Stock Records</div>
+                ${!db.stock.length ? `<div class="sm mu">No stock movements yet</div>` : db.stock.slice(-12).reverse().map((s) => `<div class="lr" style="padding:8px 0"><span class="sm">${esc(s.date)} · ${esc(s.n)}</span><span class="fn sm" style="font-weight:700;color:${s.type === "in" ? "var(--ac)" : "var(--am)"}">${s.type === "in" ? "+" + s.q + " in" : "−" + s.q + " out"}</span></div>`).join("")}
+              </div>
+            </div>
+          </div></div>`;
+      }
+
+      function vHist() {
+        const db = S.db, q = S.hq.toLowerCase(), df = S.hd;
+        const list = db.bills.filter((b) => (!q || b.name.toLowerCase().includes(q) || b.phone.includes(q) || b.no.toLowerCase().includes(q)) && (!df || b.date === df));
+        const grp = {}; list.forEach((b) => { const k = (b.name || "Walk-in").trim().toLowerCase(); (grp[k] = grp[k] || []).push(b); });
+        const keys = Object.keys(grp);
+        return `<div class="col">
+          <div class="g2"><input id="hi-q" value="${esc(S.hq)}" placeholder="🔍 Search name, mobile, or bill no."/><div class="row"><input id="hi-d" type="date" value="${esc(df)}"/>${df ? `<button class="btn bs bsm" data-act="hi-cd">✕</button>` : ""}</div></div>
+          ${q ? `<div class="cd sb"><span class="sm mu">Total · ${list.length} bills</span><b class="fn" style="font-size:20px;color:var(--ac)">${rs(list.reduce((a, b) => a + b.total, 0))}</b></div>` : ""}
+          ${!keys.length ? `<div class="cd sm mu" style="text-align:center;padding:24px">No bills found</div>` : keys.map((k) => {
+            const fl = grp[k], tot = fl.reduce((a, b) => a + b.total, 0), ph = (fl.find((b) => b.phone) || {}).phone || "";
+            return `<details class="cd" ${q || keys.length === 1 ? "open" : ""}><summary class="sb" style="font-weight:700;cursor:pointer"><span>📁 ${esc(fl[0].name || "Walk-in")} ${esc(ph)}</span><span class="fn xs mu">${fl.length} files · ${rs(tot)}</span></summary><div class="tg">${fl.map((b) => `<button data-vb="${esc(b.no)}" style="text-align:left"><div style="height:120px;border-radius:10px;overflow:hidden;background:#fff;border:1px solid var(--bd)"><img src="${thumb(b)}" alt="${esc(b.no)}" style="width:100%;height:100%;object-fit:cover;object-top;display:block"/></div><div class="xs tr" style="font-weight:700;margin-top:6px">${esc((b.name || "Walk-in").slice(0, 14))}_${esc(b.no.slice(3))}</div><div class="fn mu" style="font-size:11px">${rs(b.total)} · ${esc(b.pay)}</div></button>`).join("")}</div><button class="btn bdg w100" style="margin-top:12px" data-df="${esc(k)}">Delete this folder</button></details>`;
+          }).join("")}</div>`;
+      }
+
+      function vUdhar() {
+        const all = ucust(S.db.ud), q = S.uq.toLowerCase(), vis = all.filter((c) => (c.bal > 0.5 || q) && (!q || c.name.toLowerCase().includes(q) || c.phone.includes(q))).sort((a, b) => b.bal - a.bal);
+        const tot = all.reduce((a, c) => a + Math.max(0, c.bal), 0), cnt = all.filter((c) => c.bal > 0.5).length;
+        return `<div class="col">
+          <div class="cd"><div class="xs mu">Total Udhar to Collect</div><div class="fn" style="font-size:28px;font-weight:800;color:var(--am);margin-top:4px">${rs(tot)}</div><div class="xs mu" style="margin-top:2px">${cnt} customer${cnt === 1 ? "" : "s"} pending</div></div>
+          <div class="sg">
+            <div class="col"><input id="ud-q" value="${esc(S.uq)}" placeholder="🔍 Search name / mobile"/><details class="cd"><summary class="sm" style="font-weight:700;cursor:pointer">+ Add udhar manually</summary><div class="g2" style="margin-top:12px"><input id="u-n" placeholder="Name"/><input id="u-p" inputmode="numeric" maxlength="10" placeholder="Mobile no." class="fn"/><input id="u-a" type="number" placeholder="Amount ₹" class="fn"/><input id="u-m" placeholder="Note (optional)"/></div><button class="btn bp w100" style="margin-top:10px" data-act="u-add">Add Udhar</button></details></div>
+            <div class="cd"><div class="sm" style="font-weight:700;margin-bottom:8px">Customer Udhar Accounts</div>
+              ${!vis.length ? `<div class="sm mu" style="padding:20px;text-align:center">No pending udhar</div>` : vis.map((c) => `<button class="lr" data-lg="${esc(c.k)}"><div class="row" style="min-width:0"><div style="width:38px;height:38px;border-radius:999px;background:var(--c2);color:var(--ac);display:flex;align-items:center;justify-content:center;flex-shrink:0">👤</div><div style="min-width:0"><div class="sm" style="font-weight:700">${esc(c.name || "Unknown")}</div><div class="fn xs mu">${esc(c.phone || "No mobile")}</div></div></div><div class="fn" style="font-weight:800;color:${c.bal > 0.5 ? "var(--am)" : "var(--ac)"}">${c.bal > 0.5 ? rs(c.bal) : "Clear ✔"}</div></button>`).join("")}
+            </div>
+          </div></div>`;
+      }
+
+      function vModals() {
+        const db = S.db; let h = "";
+        if (!db.user) {
+          const o = S.ob, s1 = o.name.trim().length > 1 && /^\d{10}$/.test(o.phone) && o.state && o.district.trim() && o.address.trim().length > 4 && o.agreed, s2 = o.shopType && o.shopName.trim().length > 1;
+          h += `<div class="mf"><div style="max-width:500px;margin:16px auto">${S.obStep === 1 ? `
+            <div class="sb" style="margin-bottom:8px"><div class="row"><div class="b-ico">🏪</div><h1 style="margin:0;font-size:22px;font-weight:800">Smart Dukaan</h1></div><button class="btn bs bsm" style="color:var(--ac)" data-act="demo">✨ Try Demo Shop</button></div>
+            <p class="sm mu" style="margin:0 0 16px">Create your shop account or tap Try Demo Shop to explore right away.</p>
+            <div class="col" style="gap:12px">
+              <div><label class="xs mu">Your Name</label><input id="ob-n" value="${esc(o.name)}" placeholder="Your full name" style="margin-top:4px"/></div>
+              <div><label class="xs mu">Mobile No.</label><input id="ob-p" value="${esc(o.phone)}" inputmode="numeric" maxlength="10" placeholder="10 digit mobile number" class="fn" style="margin-top:4px"/></div>
+              <div class="g2"><div><label class="xs mu">State</label><select id="ob-s" style="margin-top:4px"><option value="">Select state</option>${STATES.map((s) => `<option value="${esc(s)}" ${o.state === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></div><div><label class="xs mu">District</label><input id="ob-d" value="${esc(o.district)}" placeholder="District" style="margin-top:4px"/></div></div>
+              <div><label class="xs mu">Full Address</label><input id="ob-a" value="${esc(o.address)}" placeholder="Village / area, street, pincode" style="margin-top:4px"/></div>
+              <label class="row sm" style="cursor:pointer"><input id="ob-ag" type="checkbox" ${o.agreed ? "checked" : ""} style="width:22px;height:22px;min-height:22px;accent-color:var(--ac)"/><span>I agree to the <button type="button" style="color:var(--ac);text-decoration:underline" data-act="terms">Terms and Conditions</button></span></label>
+              <button id="ob-nx" class="btn bp w100" style="min-height:48px" ${s1 ? "" : "disabled"} data-act="ob-nx">Continue</button>
+            </div>` : `
+            <button class="btn bs bsm" style="margin-bottom:14px" data-act="ob-bk">← Back</button><h2 style="margin:0 0 14px">Your Shop Details</h2>
+            <div class="xs mu" style="margin-bottom:8px">What type of shop is it?</div><div class="row fw" style="margin-bottom:16px">${TYPES.map((t) => `<button class="btn bsm ${o.shopType === t ? "bp" : "bs"}" data-obt="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+            <label class="xs mu">Shop Name</label><input id="ob-sn" value="${esc(o.shopName)}" placeholder="e.g. Sharma General Store" style="margin-top:4px"/>
+            <button id="ob-fn" class="btn bp w100" style="min-height:48px;margin-top:18px" ${s2 ? "" : "disabled"} data-act="ob-fn">Start Smart Dukaan</button>`}</div></div>`;
+        }
+        if (S.modal === "terms") h += `<div class="mbk"><div class="mc"><h3 style="margin:0 0 12px">Terms and Conditions</h3><ol class="sm mu" style="padding-left:18px;line-height:1.6"><li>By using Smart Dukaan you agree to these terms.</li><li>Shop details and records are saved locally in your browser.</li><li>Always verify bill items and totals before saving.</li></ol><button class="btn bp w100" style="margin-top:12px" data-act="cm">Close</button></div></div>`;
+        if (S.modal === "vb" && S.vb) {
+          const b = S.vb, imgs = ["CUSTOMER COPY", "SHOP COPY"].map((l) => { const c = document.createElement("canvas"); drawBill(c, b, l, 2); return c.toDataURL("image/jpeg", 0.92); });
+          h += `<div class="mf"><div style="max-width:680px;margin:0 auto;padding-bottom:40px"><div class="row" style="padding:10px 0;border-bottom:1px solid var(--bd);margin-bottom:14px"><button class="btn bs bsm" data-act="cm">← Back</button><div class="tr" style="flex:1;font-weight:700;font-size:14px">${esc((b.name || "Walk-in").slice(0, 18))}_${esc(b.no.slice(3))}</div><button class="btn bp bsm" data-act="vb-wa">WhatsApp</button><button class="btn bs bsm" data-act="vb-pr">🖨 Print</button></div><div class="col">${imgs.map((u) => `<img src="${u}" style="width:100%;border-radius:12px;background:#fff;display:block"/>`).join("")}</div><button class="btn bdg w100" style="margin-top:16px" data-act="vb-dl">Delete this bill</button></div></div>`;
+        }
+        if (S.modal === "lg" && S.lk) {
+          const c = ucust(db.ud).find((x) => x.k === S.lk);
+          if (c) h += `<div class="mf"><div class="col" style="max-width:600px;margin:0 auto;padding-bottom:40px"><div class="row" style="padding:10px 0;border-bottom:1px solid var(--bd)"><button class="btn bs bsm" data-act="cm">← Back</button><div class="tr" style="flex:1;font-weight:700">${esc(c.name || "Unknown")}${c.phone ? " · " + esc(c.phone) : ""}</div><button class="btn bp bsm" data-act="lg-wa">WhatsApp</button></div><div class="cd"><div class="xs mu">Balance to collect</div><div class="fn" style="font-size:28px;font-weight:800;color:var(--am);margin-top:4px">${rs(c.bal)}</div></div><div class="g2"><input id="l-a" type="number" placeholder="Amount ₹" class="fn"/><input id="l-n" placeholder="Note (optional)"/><button class="btn bp" data-la="1">+ Udhar</button><button class="btn bs" data-la="-1">✔ Payment received</button></div><div class="cd"><div class="sm mu" style="font-weight:700;margin-bottom:8px">Ledger</div>${db.ud.filter((e) => ukey(e) === c.k).sort((a, b) => b.ts - a.ts).map((e) => `<div class="lr" style="padding:8px 0"><div><div class="sm">${new Date(e.ts).toLocaleDateString()}</div><div style="font-size:11px" class="mu">${esc(e.note || (e.amt > 0 ? "Udhar" : "Payment"))}</div></div><div class="row"><b class="fn" style="color:${e.amt > 0 ? "var(--am)" : "var(--ac)"}">${e.amt > 0 ? "+" : "−"}${rs(Math.abs(e.amt))}</b><button class="btn bdg bsm" data-due="${e.id}">🗑️</button></div></div>`).join("")}</div><button class="btn bdg w100" data-act="lg-da">Delete this customer's udhar</button></div></div>`;
+        }
+        if (S.modal === "tok" || S.modal === "cr" || S.modal === "pf" || S.modal === "scratch") {
+          const ta = Math.max(0, (db.scratched || 0) - (db.tokUsed || 0)), ps = Math.max(0, Math.floor((db.cut || 0) / 5) - (db.scratched || 0));
+          h += `<div class="mbk" data-act="bkc"><div class="mc col">`;
+          if (S.modal === "tok") h += `<div class="sb"><b style="font-size:18px">🎫 Your Tokens</b><button class="btn bs bsm" data-act="cm">✕</button></div><div class="cd" style="background:var(--in)"><div class="xs mu">Available Token Value</div><div class="fn" style="font-size:28px;font-weight:800;color:var(--ac);margin-top:4px">₹${ta}</div><div class="xs mu" style="margin-top:4px">${db.scratched || 0} earned · ${db.tokUsed || 0} used · ${5 - ((db.cut || 0) % 5)} bills to next card</div></div>${ps > 0 ? `<button class="btn bp w100" data-act="open-scratch">🎁 Open Scratch Card (${ps})</button>` : ""}<button class="btn bs w100" data-act="cm">Close</button>`;
+          if (S.modal === "cr") h += `<div class="sb"><b style="font-size:18px">🏆 Add Bill Credit</b><button class="btn bs bsm" data-act="cm">✕</button></div><div class="cd" style="background:var(--in)"><div class="sb sm" style="margin-bottom:8px"><span class="mu">Bills Remaining</span><b class="fn" style="color:var(--ac)">${db.bc}</b></div><div class="sb sm"><span class="mu">50 Bills Pack</span><b class="fn">₹19 (Demo)</b></div></div><button class="btn bp w100" data-act="buy-cr">Add 50 Bills (Demo)</button>`;
+          if (S.modal === "pf") h += `<div class="sb"><b style="font-size:18px">👤 Profile & Settings</b><button class="btn bs bsm" data-act="cm">✕</button></div><div class="cd" style="background:var(--in)"><div style="font-weight:700">${esc(db.user?.shopName || db.shop)}</div><div class="xs mu" style="margin-top:2px">${esc(db.user?.name || "Shopkeeper")} · ${esc(db.user?.phone || "")}</div><div class="xs mu" style="margin-top:2px">${esc(db.user?.shopType || "")} · ${esc(db.user?.district || "")}, ${esc(db.user?.state || "")}</div></div><button class="btn bs w100" style="color:var(--ac)" data-act="demo">✨ Load Sample Kirana Shop Data</button><button class="btn bdg w100" data-act="out">Log Out & Reset Shop</button>`;
+          if (S.modal === "scratch") h += `<div style="text-align:center" class="col"><div style="font-size:32px">🎁</div><div><h3 style="margin:0">Reward Scratch Card</h3><div class="xs mu" style="margin-top:4px">${ps} card(s) earned</div></div><button class="btn bs" style="padding:26px 16px;font-size:18px;border:2px dashed var(--ac)" data-act="swin">Tap here to scratch</button><button class="btn bp" data-act="cm">Done</button></div>`;
+          h += `</div></div>`;
+        }
+        if (S.aiOpen) {
+          const sn = snapshot(db, S.aiLang);
+          if (!S.aiMsgs.length) S.aiMsgs.push({ id: "w", role: "ai", text: `Namaste! Main ${db.shop} ka offline Dukaan AI Sahayak hoon. Apni dukaan ki bikri, udhar, stock ya kisi bhi bill ke baare mein seedha poochhiye.`, fu: ["Aaj ki bikri batao", "Udhar list dekho", "Kam stock check karo"] });
+          h += `<div class="mbk"><div class="aim">
+            <div class="sb fw" style="padding:12px 16px;background:var(--cd);border-bottom:1px solid var(--bd)">
+              <div class="row"><div class="b-ico">🤖</div><div><div style="font-weight:700;font-size:15px">Dukaan AI Sahayak</div><div style="font-size:11px" class="mu">100% Offline · ${esc(db.shop)}</div></div></div>
+              <div class="row">${[["auto","Auto"],["hinglish","Hinglish"],["hi","हिंदी"],["en","EN"]].map(([c,l])=>`<button class="btn bsm ${S.aiLang===c?"bp":"bs"}" data-ail="${c}">${l}</button>`).join("")}<button class="btn bs bsm" data-act="ai-x">✕</button></div>
+            </div>
+            <div class="aims" id="aims">
+              <div class="cd" style="padding:12px 14px"><div class="xs" style="font-weight:700;color:var(--ac);margin-bottom:6px">✨ ${esc(sn.h)}</div><ul class="xs" style="margin:0;padding-left:16px;line-height:1.6">${sn.pts.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>
+              <div class="row fw">${[["Aaj ki bikri?","Aaj ki total bikri, cash, UPI aur udhar kitna hua?"],["Pending Udhar?","Kis kis customer par kitna udhar baki hai?"],["Kam / Khatam Stock?","Kaun sa saman kam bacha hai ya khatam ho gaya hai?"],["Stock me kya hai?","Dukaan me abhi kaun-kaun sa stock kitna available hai?"],["Is mahine ki kamai?","Is mahine ki total bikri aur top selling items batao."]].map(([l,q])=>`<button class="btn bs bsm" data-aia="${esc(q)}">${l}</button>`).join("")}</div>
+              ${S.aiMsgs.map((m) => m.role === "user" ? `<div class="bu">${esc(m.text)}</div>` : `<div class="ba"><div style="white-space:pre-wrap">${esc(m.text)}</div>${m.hi && m.hi.length ? `<div class="row fw" style="margin-top:8px">${m.hi.map((x) => `<span class="chp fn">${esc(x)}</span>`).join("")}</div>` : ""}<div class="sb fw" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--bd)"><button class="xs mu" data-ais="${esc(m.id)}">🔊 ${S.aiSpk === m.id ? "Stop" : "Suno"}</button>${m.fu && m.fu.length ? `<div class="row fw">${m.fu.map((f) => `<button class="fbtn" data-aia="${esc(f)}">${esc(f)}</button>`).join("")}</div>` : ""}</div></div>`).join("")}
+            </div>
+            <form id="ai-f" class="row" style="padding:10px 12px;background:var(--cd);border-top:1px solid var(--bd)"><button type="button" class="btn bsm ${S.aiMic ? "bdg" : "bs"}" style="min-width:44px;min-height:44px" data-act="ai-mic">🎤</button><input id="ai-in" placeholder="Poochho: aaj ki bikri, udhar, stock, ya customer ka naam..."/><button type="submit" class="btn bp">Send</button></form>
+          </div></div>`;
+        }
+        return h;
+      }
+
+      function render() {
+        const db = S.db, ta = Math.max(0, (db.scratched || 0) - (db.tokUsed || 0)), nav = [[0,"🏠","Home"],[1,"✏️","New Bill"],[2,"📦","Stock"],[3,"🗂","History"],[4,"📒","Udhar"]];
+        document.getElementById("app").innerHTML = `
+          <header class="top"><div class="top-in">
+            <button class="row" style="min-width:0;text-align:left" data-tab="0"><div class="b-ico">🏪</div><div style="min-width:0"><div class="tr" style="font-weight:700;font-size:16px">${esc(db.shop)}</div><div class="tr mu" style="font-size:11px">${esc(db.slog)}</div></div></button>
+            <nav class="dnav">${nav.map(([i, ic, lb]) => `<button class="nbtn ${S.tab === i ? "act" : ""}" data-tab="${i}">${ic} ${lb}</button>`).join("")}</nav>
+            <div class="row" style="position:relative;flex-shrink:0"><button class="acta" data-aio="1">🤖 Dukaan AI</button><button class="ibtn" data-act="t-menu">☰</button>
+              ${S.menu ? `<div class="dd"><button class="ddi" data-mn="tok">🎫 Tokens (₹${ta})</button><button class="ddi" data-mn="cr">➕ Add Credit (${db.bc} left)</button><button class="ddi" data-mn="pf">👤 Profile & Demo Data</button><button class="ddi" style="color:var(--ac)" data-aio="1">🤖 Ask Dukaan AI</button></div>` : ""}
+            </div>
+          </div></header>
+          <main>${S.tab === 0 ? vHome() : S.tab === 1 ? vBill() : S.tab === 2 ? vStock() : S.tab === 3 ? vHist() : vUdhar()}</main>
+          ${S.tab !== 1 ? `<nav class="mbn">${nav.map(([i, ic, lb]) => `<button class="mtb ${S.tab === i ? "act" : ""}" data-tab="${i}"><span style="font-size:18px">${ic}</span><span>${lb}</span></button>`).join("")}</nav>` : ""}
+          ${S.tab !== 1 && !S.aiOpen ? `<button class="fab" data-aio="1">🤖 Ask AI</button>` : ""}`;
+        document.getElementById("mr").innerHTML = vModals();
+        if (S.tab === 1) setupCV();
+        if (S.aiOpen) { const x = document.getElementById("aims"); if (x) x.scrollTop = x.scrollHeight; }
+      }
+
+      function paintCV() {
+        const cv = document.getElementById("bcv"); if (!cv) return;
+        const cx = cv.getContext("2d"), b = S.b, list = b.cur ? [...b.st, b.cur] : b.st;
+        cx.clearRect(0, 0, cv.clientWidth, cv.clientHeight); cx.lineCap = "round"; cx.lineJoin = "round";
+        list.forEach((s) => {
+          cx.globalCompositeOperation = s.e ? "destination-out" : "source-over"; cx.strokeStyle = s.e ? "#000" : "#12306e"; cx.lineWidth = s.e ? 24 : 2.4; cx.beginPath();
+          s.pts.forEach((p, i) => i === 0 ? cx.moveTo(p.x, p.y) : cx.quadraticCurveTo(s.pts[i-1].x, s.pts[i-1].y, (s.pts[i-1].x+p.x)/2, (s.pts[i-1].y+p.y)/2));
+          if (s.pts.length === 1) cx.lineTo(s.pts[0].x + 0.1, s.pts[0].y); else if (s.pts.length > 1) cx.lineTo(s.pts[s.pts.length - 1].x, s.pts[s.pts.length - 1].y);
+          cx.stroke();
+        });
+        cx.globalCompositeOperation = "source-over";
+      }
+      function setupCV() {
+        const cv = document.getElementById("bcv"); if (!cv || !cv.clientWidth) return;
+        const dpr = window.devicePixelRatio || 1; cv.width = cv.clientWidth * dpr; cv.height = cv.clientHeight * dpr; cv.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0); paintCV();
+        const pt = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+        cv.onpointerdown = (e) => { if (S.b.mode === "sc") return; e.preventDefault(); cv.setPointerCapture(e.pointerId); S.b.down = true; S.b.h.push([...S.b.st]); S.b.r = []; S.b.cur = { e: S.b.mode === "er", pts: [pt(e)] }; paintCV(); };
+        cv.onpointermove = (e) => { if (S.b.down && S.b.cur) { S.b.cur.pts.push(pt(e)); paintCV(); } };
+        cv.onpointerup = cv.onpointercancel = () => { S.b.down = false; if (S.b.cur) { S.b.st.push(S.b.cur); S.b.cur = null; paintCV(); } };
+      }
+
+      function runAI(q) {
+        const t = String(q || "").trim(); if (!t) return;
+        S.aiMsgs.push({ id: "u" + Date.now(), role: "user", text: t });
+        const r = askAI(t, S.db, S.aiLang);
+        S.aiMsgs.push({ id: "a" + Date.now(), role: "ai", text: r.ans, hi: r.hi, fu: r.fu });
+        render();
+      }
+      function finishVB() {
+        const txt = `${S.b.vLive} ${S.b.vMan}`.trim(); S.b.vc = false; S.b.vLis = false;
+        if (!txt) { toast("Nothing heard — speak or type items"); render(); return; }
+        const p = parseV(txt); S.b.rd = p;
+        if (p.pay) S.b.pay = p.pay; if (p.items.length > S.b.rows) S.b.rows = p.items.length;
+        toast(p.items.length ? "Bill ready ✔ press ENTER to save" : "No items found, try typing items"); render();
+      }
+
+      let dfk = null, dbc = false, loc = false, vRec = null, aRec = null;
+      document.addEventListener("input", (e) => {
+        const id = e.target.id;
+        if (id === "home-date") { S.homeDate = e.target.value; render(); }
+        if (id === "st-q") { S.sq = e.target.value; render(); document.getElementById("st-q")?.focus(); }
+        if (id === "hi-q") { S.hq = e.target.value; render(); document.getElementById("hi-q")?.focus(); }
+        if (id === "hi-d") { S.hd = e.target.value; render(); }
+        if (id === "ud-q") { S.uq = e.target.value; render(); document.getElementById("ud-q")?.focus(); }
+        if (id === "vc-t") S.b.vMan = e.target.value;
+        if (id === "b-sn") { S.db.shop = e.target.value || "Smart Dukaan"; if (S.db.user) S.db.user.shopName = S.db.shop; saveDB(); }
+        if (id === "b-slg") { S.db.slog = e.target.value; saveDB(); }
+        if (["m-n","m-p","m-i","m-q","m-a"].includes(id)) {
+          S.b.mN = document.getElementById("m-n")?.value || ""; S.b.mP = (document.getElementById("m-p")?.value || "").replace(/\D/g, "").slice(0, 10);
+          S.b.mI = document.getElementById("m-i")?.value || ""; S.b.mQ = document.getElementById("m-q")?.value || "1"; S.b.mA = document.getElementById("m-a")?.value || "";
+          if (id === "m-n" || id === "m-p") S.b.rd = { name: S.b.mN, phone: S.b.mP, items: S.b.rd ? S.b.rd.items : [] };
+        }
+        if (id && id.startsWith("ob-")) {
+          const o = S.ob;
+          if (id === "ob-n") o.name = e.target.value;
+          if (id === "ob-p") { o.phone = e.target.value.replace(/\D/g, "").slice(0, 10); e.target.value = o.phone; }
+          if (id === "ob-s") o.state = e.target.value; if (id === "ob-d") o.district = e.target.value; if (id === "ob-a") o.address = e.target.value; if (id === "ob-ag") o.agreed = e.target.checked; if (id === "ob-sn") o.shopName = e.target.value;
+          const b1 = document.getElementById("ob-nx"); if (b1) b1.disabled = !(o.name.trim().length > 1 && /^\d{10}$/.test(o.phone) && o.state && o.district.trim() && o.address.trim().length > 4 && o.agreed);
+          const b2 = document.getElementById("ob-fn"); if (b2) b2.disabled = !(o.shopType && o.shopName.trim().length > 1);
+        }
+      });
+      document.addEventListener("change", (e) => {
+        if (e.target.id === "m-pk" && e.target.value) {
+          const p = S.db.products.find((x) => x.id === Number(e.target.value));
+          if (p) { S.b.mI = p.n; S.b.mA = String(p.s); render(); }
+        }
+      });
+      document.addEventListener("submit", (e) => { if (e.target.id === "ai-f") { e.preventDefault(); const i = document.getElementById("ai-in"); if (i && i.value.trim()) runAI(i.value); } });
+      document.addEventListener("click", (e) => {
+        const el = e.target.closest("[data-tab],[data-act],[data-mn],[data-aio],[data-aiq],[data-ail],[data-aia],[data-ais],[data-vb],[data-bm],[data-bp],[data-dri],[data-ep],[data-df],[data-lg],[data-la],[data-due],[data-obt]");
+        if (!el) return;
+        if (el.dataset.tab !== undefined) { S.tab = +el.dataset.tab; S.menu = false; render(); return; }
+        if (el.dataset.aio) { S.aiOpen = true; S.menu = false; render(); return; }
+        if (el.dataset.aiq) { S.aiOpen = true; runAI(el.dataset.aiq); return; }
+        if (el.dataset.ail) { S.aiLang = el.dataset.ail; render(); return; }
+        if (el.dataset.aia) { runAI(el.dataset.aia); return; }
+        if (el.dataset.ais) {
+          const m = S.aiMsgs.find((x) => x.id === el.dataset.ais); if (!m || !("speechSynthesis" in window)) return;
+          window.speechSynthesis.cancel(); if (S.aiSpk === m.id) { S.aiSpk = null; render(); return; }
+          const u = new SpeechSynthesisUtterance(m.text); u.lang = S.aiLang === "en" ? "en-IN" : "hi-IN"; u.onend = u.onerror = () => { S.aiSpk = null; render(); }; S.aiSpk = m.id; render(); window.speechSynthesis.speak(u); return;
+        }
+        if (el.dataset.mn) { S.modal = el.dataset.mn; S.menu = false; loc = false; render(); return; }
+        if (el.dataset.vb) { S.vb = S.db.bills.find((b) => b.no === el.dataset.vb) || null; S.modal = "vb"; dbc = false; render(); return; }
+        if (el.dataset.bm) { S.b.mode = el.dataset.bm; render(); return; }
+        if (el.dataset.bp) { S.b.pay = el.dataset.bp; render(); return; }
+        if (el.dataset.dri !== undefined && S.b.rd) { S.b.rd.items.splice(+el.dataset.dri, 1); render(); return; }
+        if (el.dataset.ep) { S.eid = +el.dataset.ep; render(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+        if (el.dataset.df) {
+          const fk = el.dataset.df; if (dfk !== fk) { dfk = fk; el.textContent = "Tap again to delete folder"; return; }
+          const nos = new Set(S.db.bills.filter((b) => (b.name || "Walk-in").trim().toLowerCase() === fk).map((b) => b.no));
+          S.db.bills = S.db.bills.filter((b) => !nos.has(b.no)); S.db.ud = S.db.ud.filter((u) => !u.bill || !nos.has(u.bill));
+          dfk = null; saveDB(); toast("Folder deleted"); render(); return;
+        }
+        if (el.dataset.lg) { S.lk = el.dataset.lg; S.modal = "lg"; render(); return; }
+        if (el.dataset.la) {
+          const amt = +document.getElementById("l-a")?.value, note = document.getElementById("l-n")?.value.trim(), c = ucust(S.db.ud).find((x) => x.k === S.lk);
+          if (!(amt > 0) || !c) { toast("Enter an amount"); return; }
+          const sg = +el.dataset.la, now = Date.now();
+          S.db.ud.push({ id: now, ts: now, name: c.name, phone: c.phone, amt: sg * amt, note: note || (sg > 0 ? "Udhar" : "Payment received") });
+          saveDB(); toast(sg > 0 ? "Udhar added" : "Payment saved"); render(); return;
+        }
+        if (el.dataset.due) { S.db.ud = S.db.ud.filter((u) => u.id !== +el.dataset.due); saveDB(); toast("Entry deleted"); render(); return; }
+        if (el.dataset.obt) { S.ob.shopType = el.dataset.obt; render(); return; }
+
+        const a = el.dataset.act;
+        if (a === "t-menu") { S.menu = !S.menu; render(); }
+        else if (a === "cm" || (a === "bkc" && e.target === el)) { S.modal = null; render(); }
+        else if (a === "ai-x") { try { window.speechSynthesis?.cancel(); } catch {} S.aiOpen = false; render(); }
+        else if (a === "terms") { S.modal = "terms"; render(); }
+        else if (a === "open-scratch") { S.modal = "scratch"; render(); }
+        else if (a === "swin") { S.db.scratched = (S.db.scratched || 0) + 1; saveDB(); el.textContent = "🎉 You won ₹1 Token!"; el.disabled = true; }
+        else if (a === "buy-cr") { S.db.bc += 50; saveDB(); S.modal = null; toast("50 bills added ✔"); render(); }
+        else if (a === "demo") { S.db = demoDB(); saveDB(); S.modal = null; S.homeDate = today(); toast("Sample Kirana shop loaded! Ask Dukaan AI"); render(); }
+        else if (a === "out") { if (!loc) { loc = true; el.textContent = "Tap again to confirm logout"; return; } localStorage.removeItem(SK); S.db = emptyDB(); S.modal = null; S.tab = 0; loc = false; render(); }
+        else if (a === "ob-nx") { S.obStep = 2; render(); }
+        else if (a === "ob-bk") { S.obStep = 1; render(); }
+        else if (a === "ob-fn") { const o = S.ob; S.db.user = { name: o.name.trim(), phone: o.phone, state: o.state, district: o.district.trim(), address: o.address.trim(), shopType: o.shopType, shopName: o.shopName.trim() }; S.db.shop = o.shopName.trim(); saveDB(); toast("Welcome to Smart Dukaan"); render(); }
+        else if (a === "b-undo" && S.b.h.length) { S.b.r.push([...S.b.st]); S.b.st = S.b.h.pop(); paintCV(); }
+        else if (a === "b-redo" && S.b.r.length) { S.b.h.push([...S.b.st]); S.b.st = S.b.r.pop(); paintCV(); }
+        else if (a === "b-clear") { S.b.h.push([...S.b.st]); S.b.st = []; S.b.rd = null; paintCV(); render(); }
+        else if (a === "b-rows") { S.b.rows += 5; render(); }
+        else if (a === "t-man") { S.b.man = !S.b.man; render(); }
+        else if (a === "m-add") {
+          const amt = +S.b.mA, qty = Math.max(1, +S.b.mQ || 1);
+          if (!S.b.mI.trim() || !(amt > 0)) { toast("Enter item name and amount"); return; }
+          S.b.rd = S.b.rd || { name: S.b.mN.trim(), phone: S.b.mP, items: [] };
+          S.b.rd.name = S.b.mN.trim() || S.b.rd.name; S.b.rd.phone = S.b.mP || S.b.rd.phone;
+          S.b.rd.items.push({ item: S.b.mI.trim(), qty, amount: amt });
+          S.b.mI = ""; S.b.mQ = "1"; S.b.mA = ""; render();
+        }
+        else if (a === "b-chk") toast(S.b.rd?.items?.length ? "Bill items ready ✔ press ENTER to save" : "Offline mode: use Voice Bill or + Type items");
+        else if (a === "b-sv") {
+          const b = S.b, db = S.db;
+          if (!b.rd || !b.rd.items.length) { toast("Add items via Voice Bill or + Type items first"); return; }
+          if (b.pay === "credit" && !b.rd.name) { toast("Udhar needs customer name"); return; }
+          if (db.bc <= 0) { S.modal = "cr"; render(); return; }
+          const seq = db.seq + 1, no = "SD-" + p3(seq), d = today(), now = Date.now();
+          const items = b.rd.items.map((it) => ({ n: it.item, q: it.qty || 1, r: it.amount / (it.qty || 1) }));
+          const total = Math.round(b.rd.items.reduce((s, i) => s + i.amount, 0));
+          const st = b.st.map((s) => ({ e: s.e ? 1 : 0, p: s.pts.flatMap((q) => [Math.round(q.x), Math.round(q.y)]) }));
+          const P = document.getElementById("paper")?.getBoundingClientRect();
+          const ro = (id) => { const x = document.getElementById(id)?.getBoundingClientRect(); return x && P ? [Math.round(x.left-P.left), Math.round(x.top-P.top), Math.round(x.width), Math.round(x.height)] : [0,0,0,0]; };
+          const lay = P ? { w: Math.round(P.width), h: Math.round(P.height), hd: ro("p-hd"), pill: ro("p-pill"), bno: ro("p-bno"), cn: ro("p-cn"), cp: ro("p-cp"), pay: ro("p-pay"), tbl: ro("p-tbl"), th: ro("p-th"), tb: ro("p-tb"), ft: ro("p-ft"), n: b.rows } : undefined;
+          const nb = { no, ts: now, date: d, name: b.rd.name || "Walk-in", phone: b.rd.phone || "", items, total, pay: b.pay, shop: db.shop, slog: db.slog, lay, st };
+          items.forEach((it) => { const mp = db.products.find((p) => p.n.toLowerCase() === it.n.toLowerCase()); if (mp) { mp.q = Math.max(0, mp.q - it.q); db.stock.push({ ts: now, date: d, type: "out", n: mp.n, q: it.q, cost: mp.b }); } });
+          if (b.pay === "credit") db.ud.push({ id: now, ts: now, name: nb.name, phone: nb.phone, amt: total, note: "Bill " + no, bill: no });
+          db.seq = seq; db.bc = Math.max(0, db.bc - 1); db.cut = (db.cut || 0) + 1; db.bills.unshift(nb); saveDB();
+          S.b = Object.assign(S.b, { st: [], h: [], r: [], rd: null, pay: "cash", rows: 5, mN: "", mP: "", mI: "", mA: "" });
+          S.homeDate = d; S.tab = 0; toast("Saved " + no + " ✔"); render();
+        }
+        else if (a === "b-voice") {
+          S.b.vLive = ""; S.b.vMan = ""; S.b.vc = true;
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (SR) { try { vRec = new SR(); vRec.lang = S.b.vLang === 2 ? "en-IN" : "hi-IN"; vRec.continuous = true; vRec.interimResults = true; vRec.onresult = (ev) => { S.b.vLive = Array.from(ev.results).map((r) => r[0].transcript).join(" ").trim(); render(); }; vRec.onstart = () => { S.b.vLis = true; render(); }; vRec.onend = () => { S.b.vLis = false; render(); }; vRec.onerror = () => { S.b.vLis = false; toast("Type items below if mic is blocked on local file"); render(); }; vRec.start(); } catch {} }
+          render();
+        }
+        else if (a === "vc-x") { try { vRec?.abort(); } catch {} S.b.vc = false; S.b.vLis = false; render(); }
+        else if (a === "vc-ok") { try { vRec?.stop(); } catch {} finishVB(); }
+        else if (a === "b-vlang") { S.b.vLang = (S.b.vLang + 1) % 3; render(); }
+        else if (a === "p-can") { S.eid = null; render(); }
+        else if (a === "p-sv") {
+          const n = document.getElementById("p-n")?.value.trim(); if (!n) { toast("Enter product name"); return; }
+          const prod = { n, c: document.getElementById("p-c")?.value.trim() || "", b: +document.getElementById("p-b")?.value || 0, s: +document.getElementById("p-s")?.value || 0, q: +document.getElementById("p-q")?.value || 0, k: document.getElementById("p-k")?.value.trim() || "" }, d = today(), now = Date.now();
+          if (S.eid) { const idx = S.db.products.findIndex((p) => p.id === S.eid); if (idx >= 0) { const diff = prod.q - S.db.products[idx].q; S.db.products[idx] = Object.assign({ id: S.eid }, prod); if (diff > 0) S.db.stock.push({ ts: now, date: d, type: "in", n: prod.n, q: diff, cost: prod.b }); } S.eid = null; toast("Product updated"); }
+          else { S.db.products.push(Object.assign({ id: now }, prod)); if (prod.q > 0) S.db.stock.push({ ts: now, date: d, type: "in", n: prod.n, q: prod.q, cost: prod.b }); toast("Product saved"); }
+          saveDB(); render();
+        }
+        else if (a === "p-dl") { S.db.products = S.db.products.filter((p) => p.id !== S.eid); S.eid = null; saveDB(); toast("Product removed"); render(); }
+        else if (a === "hi-cd") { S.hd = ""; render(); }
+        else if (a === "vb-wa" && S.vb) wa(S.vb.phone, bTxt(S.vb));
+        else if (a === "vb-pr" && S.vb) { document.getElementById("rcpt").innerHTML = ["CUSTOMER COPY", "SHOP COPY"].map((l) => { const c = document.createElement("canvas"); drawBill(c, S.vb, l, 2); return `<img src="${c.toDataURL("image/jpeg", 0.92)}">`; }).join(""); window.print(); }
+        else if (a === "vb-dl" && S.vb) { if (!dbc) { dbc = true; el.textContent = "Tap again to delete this bill"; return; } const no = S.vb.no; S.db.bills = S.db.bills.filter((x) => x.no !== no); S.db.ud = S.db.ud.filter((u) => u.bill !== no); saveDB(); S.modal = null; S.vb = null; toast("Bill deleted"); render(); }
+        else if (a === "u-add") { const n = document.getElementById("u-n")?.value.trim(), amt = +document.getElementById("u-a")?.value; if (!n || !(amt > 0)) { toast("Enter name and amount"); return; } const now = Date.now(); S.db.ud.push({ id: now, ts: now, name: n, phone: (document.getElementById("u-p")?.value || "").replace(/\D/g, "").slice(-10), amt, note: document.getElementById("u-m")?.value.trim() || "Udhar" }); saveDB(); toast("Udhar added"); render(); }
+        else if (a === "lg-wa") { const c = ucust(S.db.ud).find((x) => x.k === S.lk); if (c) wa(c.phone, c.bal > 0.5 ? `Hello ${c.name}, reminder from ${S.db.shop}. Pending balance is ${rs(c.bal)}.` : `Hello ${c.name}, your balance at ${S.db.shop} is clear.`); }
+        else if (a === "lg-da") { S.db.ud = S.db.ud.filter((u) => ukey(u) !== S.lk); saveDB(); S.modal = null; S.lk = null; toast("Customer udhar deleted"); render(); }
+        else if (a === "ai-mic") {
+          if (S.aiMic) { try { aRec?.stop(); } catch {} S.aiMic = false; render(); return; }
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { toast("Voice typing not supported"); return; }
+          try {
+            aRec = new SR(); aRec.lang = S.aiLang === "en" ? "en-IN" : "hi-IN";
+            aRec.onstart = () => { S.aiMic = true; render(); }; aRec.onend = () => { S.aiMic = false; render(); };
+            aRec.onerror = () => { S.aiMic = false; toast("Mic needs HTTPS/localhost — please type"); render(); };
+            aRec.onresult = (ev) => { const t = Array.from(ev.results).map((r) => r[0].transcript).join(" ").trim(); const i = document.getElementById("ai-in"); if (i) i.value = t; if (ev.results[ev.results.length - 1]?.isFinal && t) runAI(t); };
+            aRec.start();
+          } catch { S.aiMic = false; toast("Mic blocked — please type your question"); render(); }
+        }
+      });
+
+      window.addEventListener("resize", () => { if (S.tab === 1) setupCV(); });
+      render();
+    })();
+  </script>
+</body>
+</html>
